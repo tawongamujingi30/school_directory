@@ -1,0 +1,223 @@
+{% extends "schools/base.html" %}
+
+{% block title %}{{ school.name }} — Zimbabwe School Directory{% endblock %}
+
+{% block extra_css %}
+  .detail-wrap { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 0; }
+  .back-link { display: inline-block; margin-bottom: 1rem; color: #0284c7; text-decoration: none; font-weight: 600; }
+  .panel {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 1.25rem;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #075985;
+    margin-right: 0.35rem;
+  }
+  .badge-featured { background: #fef3c7; color: #92400e; }
+  h1 { margin: 0.4rem 0 0.25rem; }
+  .muted { color: #64748b; }
+  .cta-row { display: flex; gap: 0.65rem; flex-wrap: wrap; margin: 1rem 0; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+  .info-box strong { display: block; font-size: 0.78rem; color: #64748b; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+  th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; }
+  input, select, textarea {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+{% endblock %}
+
+{% block content %}
+  <div class="detail-wrap">
+    <a href="{% url 'schools:school_list' %}" class="back-link">← Back to all schools</a>
+
+    <div class="panel">
+      <div>
+        {% if school.tier == "FEATURED" %}
+          <span class="badge badge-featured">Featured Spotlight</span>
+        {% elif school.tier == "VERIFIED" %}
+          <span class="badge">Verified School</span>
+        {% else %}
+          <span class="badge" style="background:#e2e8f0;color:#334155;">Free Listing</span>
+        {% endif %}
+        {% if school.offers_scholarships %}
+          <span class="badge" style="background:#dcfce7;color:#166534;">Offers Scholarships</span>
+        {% endif %}
+      </div>
+
+      <h1>{{ school.name }}</h1>
+      <div class="muted">{{ school.address }} · {{ school.suburb }}, {{ school.city }}</div>
+
+      <div class="cta-row">
+        {% if school.whatsapp_clean %}
+          <a href="https://wa.me/{{ school.whatsapp_clean }}?text=Hello%20{{ school.name|urlencode }}%2C%20I%20would%20like%20to%20inquire%20about%20admissions." target="_blank" rel="noopener" class="btn btn-whatsapp">WhatsApp Admissions</a>
+        {% endif %}
+        <a href="tel:{{ school.phone_number }}" class="btn btn-outline">Call {{ school.phone_number }}</a>
+        <a href="#inquiry-form" class="btn">Send Online Inquiry</a>
+      </div>
+
+      {% if school.tagline %}<p><strong>{{ school.tagline }}</strong></p>{% endif %}
+      <p>{{ school.description }}</p>
+
+      <div class="info-grid">
+        <div class="info-box"><strong>Level & Boarding</strong>{{ school.get_level_display }} · {{ school.get_boarding_type_display }}</div>
+        <div class="info-box"><strong>Curriculum</strong>{{ school.get_curriculum_display }}</div>
+        <div class="info-box">
+          <strong>Term Fees (USD)</strong>
+          {% if school.day_fees_usd %}Day: ${{ school.day_fees_usd }}<br />{% endif %}
+          {% if school.boarding_fees_usd %}Boarding: ${{ school.boarding_fees_usd }}<br />{% endif %}
+          {% if school.application_fee_usd %}Application: ${{ school.application_fee_usd }}{% endif %}
+          {% if not school.day_fees_usd and not school.boarding_fees_usd %}Contact school{% endif %}
+        </div>
+        <div class="info-box">
+          <strong>Pass Rates</strong>
+          {% if school.grade7_pass_rate %}Grade 7: {{ school.grade7_pass_rate }}%<br />{% endif %}
+          {% if school.olevel_pass_rate %}O-Level: {{ school.olevel_pass_rate }}%<br />{% endif %}
+          {% if school.alevel_pass_rate %}A-Level: {{ school.alevel_pass_rate }}%{% endif %}
+          {% if not school.grade7_pass_rate and not school.olevel_pass_rate and not school.alevel_pass_rate %}Not listed{% endif %}
+        </div>
+      </div>
+
+      {% if school.fees_notes %}
+        <p style="margin-top: 0.9rem;"><strong>Fee Notes:</strong> {{ school.fees_notes }}</p>
+      {% endif %}
+      {% if school.acceptance_criteria %}
+        <p><strong>Acceptance Criteria:</strong> {{ school.acceptance_criteria }}</p>
+      {% endif %}
+      {% if school.offers_scholarships and school.scholarship_details %}
+        <p><strong>Scholarships & Bursaries:</strong> {{ school.scholarship_details }}</p>
+      {% endif %}
+
+      <p>
+        <strong>Facilities:</strong>
+        {% for fac in school.facilities.all %}
+          <span class="badge" style="background:#f1f5f9;color:#1e293b;">{{ fac.name }}</span>
+        {% empty %}
+          <span class="muted">None listed</span>
+        {% endfor %}
+      </p>
+
+      <p style="margin-bottom: 0;">
+        <strong>Contact:</strong> {{ school.phone_number }}
+        {% if school.whatsapp_number %} · WhatsApp: {{ school.whatsapp_number }}{% endif %}
+        {% if school.admissions_email %} · {{ school.admissions_email }}{% endif %}
+        {% if school.website %} · <a href="{{ school.website }}" target="_blank" rel="noopener">Website</a>{% endif %}
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top: 0;">Open Vacancies</h2>
+      {% if open_vacancies %}
+        <table>
+          <thead>
+            <tr>
+              <th>Grade / Form</th>
+              <th>Year & Term</th>
+              <th>Places Available</th>
+              <th>Deadline</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in open_vacancies %}
+              <tr>
+                <td>{{ v.grade_or_form }}</td>
+                <td>{{ v.academic_year }} · {{ v.term }}</td>
+                <td>{{ v.places_available }}</td>
+                <td>{{ v.application_deadline|default:"Open until filled" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted" style="margin-bottom: 0;">No open vacancies listed right now.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel" id="inquiry-form">
+      <h2 style="margin-top: 0;">Admissions & Enrollment Inquiry</h2>
+      {% if inquiry_sent %}
+        <div class="alert-success">Your inquiry has been sent to {{ school.name }}.</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div>
+            <label for="parent_name">Parent / Guardian Full Name *</label>
+            <input id="parent_name" type="text" name="parent_name" required />
+          </div>
+          <div>
+            <label for="parent_phone">Phone / WhatsApp Number *</label>
+            <input id="parent_phone" type="text" name="parent_phone" required />
+          </div>
+          <div>
+            <label for="parent_email">Email (optional)</label>
+            <input id="parent_email" type="email" name="parent_email" />
+          </div>
+          <div>
+            <label for="student_name">Student Full Name *</label>
+            <input id="student_name" type="text" name="student_name" required />
+          </div>
+          <div>
+            <label for="grade_applying_for">Grade / Form Applying For *</label>
+            <input id="grade_applying_for" type="text" name="grade_applying_for" placeholder="e.g., Form 1, Grade 1" required />
+          </div>
+          <div>
+            <label for="boarding_preference">Boarding Preference</label>
+            <select id="boarding_preference" name="boarding_preference">
+              {% for val, label in boarding_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 0.85rem;">
+          <label for="message">Questions or Notes (optional)</label>
+          <textarea id="message" name="message" rows="3" placeholder="Ask about entry tests, fee payment plans, or scholarship deadlines..."></textarea>
+        </div>
+
+        <button type="submit" class="btn" style="margin-top:1rem;">Submit Inquiry</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "schools/base.html" %}
+
+{% block title %}Zimbabwe School Directory — Compare Schools, Fees & Vacancies{% endblock %}
+
+{% block extra_css %}
+  .hero {
+    background: #0f172a;
+    color: #fff;
+    padding: 2rem 1rem 2.75rem;
+  }
+  .hero h1 { margin: 0 0 0.4rem; font-size: 1.8rem; }
+  .hero p { margin: 0; color: #cbd5e1; }
+  .filter-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: -1.4rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+  }
+  label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: #475569; }
+  input, select {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+  .checkbox-row { display: flex; align-items: center; gap: 0.45rem; }
+  .checkbox-row input { width: auto; }
+  .checkbox-row label { margin: 0; font-weight: 500; }
+  .reset-link { margin-left: 0.75rem; font-size: 0.85rem; color: #475569; }
+  .results-meta {
+    margin: 1.5rem 0 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card.tier-featured {
+    border: 2px solid #d97706;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12);
+  }
+  .card.tier-verified { border-color: #0284c7; }
+  .cover { width: 100%; height: 160px; object-fit: cover; background: #e2e8f0; }
+  .card-body { padding: 1.1rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .badge-featured { background: #fef3c7; color: #92400e; }
+  .badge-verified { background: #e0f2fe; color: #075985; }
+  .badge-scholarship { background: #dcfce7; color: #166534; }
+  .card h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+  .location { font-size: 0.88rem; color: #64748b; margin-bottom: 0.6rem; }
+  .meta-list { font-size: 0.88rem; color: #334155; margin: 0.6rem 0; padding: 0; list-style: none; }
+  .meta-list li { margin-bottom: 0.25rem; }
+  .card-actions {
+    padding: 0.85rem 1.1rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .quick-btns { display: flex; gap: 0.4rem; }
+  .mini-btn {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 5px;
+    text-decoration: none;
+  }
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="container">
+      <h1>Find the Right School in Zimbabwe</h1>
+      <p>Compare ECD, Primary, Secondary, and Combined schools — term fees, pass rates, scholarships, and open places.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <form method="get" class="filter-card">
+      <div class="filter-grid">
+        <div>
+          <label for="q">Search name or suburb</label>
+          <input id="q" type="text" name="q" value="{{ filters.q }}" placeholder="e.g., Borrowdale, High School" />
+        </div>
+        <div>
+          <label for="city">City / Town</label>
+          <select id="city" name="city">
+            <option value="">All cities</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if filters.city == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="level">School Level</label>
+          <select id="level" name="level">
+            <option value="">All levels</option>
+            {% for val, label in level_choices %}
+              <option value="{{ val }}" {% if filters.level == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="curriculum">Curriculum</label>
+          <select id="curriculum" name="curriculum">
+            <option value="">All curricula</option>
+            {% for val, label in curriculum_choices %}
+              <option value="{{ val }}" {% if filters.curriculum == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="boarding_type">Boarding</label>
+          <select id="boarding_type" name="boarding_type">
+            <option value="">Day & Boarding</option>
+            {% for val, label in boarding_choices %}
+              <option value="{{ val }}" {% if filters.boarding_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="tier">Listing Tier</label>
+          <select id="tier" name="tier">
+            <option value="">All tiers</option>
+            {% for val, label in tier_choices %}
+              <option value="{{ val }}" {% if filters.tier == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div class="checkbox-row">
+          <input id="scholarships" type="checkbox" name="scholarships" value="1" {% if filters.scholarships == "1" %}checked{% endif %} />
+          <label for="scholarships">Offers scholarships / bursaries</label>
+        </div>
+        <div>
+          <button type="submit" class="btn">Filter Schools</button>
+          <a href="{% url 'schools:school_list' %}" class="reset-link">Reset filters</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="results-meta">
+      <strong>{{ schools|length }} school{{ schools|length|pluralize }} found</strong>
+    </div>
+
+    <div class="grid">
+      {% for school in schools %}
+        <article class="card tier-{{ school.tier|lower }}">
+          <div>
+            {% if school.cover_image %}
+              <img src="{{ school.cover_image.url }}" alt="{{ school.name }}" class="cover" />
+            {% endif %}
+            <div class="card-body">
+              <div class="badges">
+                {% if school.tier == "FEATURED" %}
+                  <span class="badge badge-featured">Featured</span>
+                {% elif school.tier == "VERIFIED" %}
+                  <span class="badge badge-verified">Verified</span>
+                {% else %}
+                  <span class="badge">Free Listing</span>
+                {% endif %}
+
+                {% if school.is_verified and school.tier != "VERIFIED" %}
+                  <span class="badge badge-verified">Verified Profile</span>
+                {% endif %}
+
+                {% if school.offers_scholarships %}
+                  <span class="badge badge-scholarship">Scholarships</span>
+                {% endif %}
+              </div>
+
+              <h2>{{ school.name }}</h2>
+              <div class="location">{{ school.suburb }}, {{ school.city }}</div>
+              {% if school.tagline %}
+                <p style="margin: 0 0 0.6rem; font-size: 0.92rem;">{{ school.tagline }}</p>
+              {% endif %}
+
+              <ul class="meta-list">
+                <li><strong>Level:</strong> {{ school.get_level_display }} · {{ school.get_boarding_type_display }}</li>
+                <li><strong>Curriculum:</strong> {{ school.get_curriculum_display }}</li>
+                {% if school.day_fees_usd %}
+                  <li><strong>Day Fees:</strong> ${{ school.day_fees_usd }} / term</li>
+                {% endif %}
+                {% if school.boarding_fees_usd %}
+                  <li><strong>Boarding Fees:</strong> ${{ school.boarding_fees_usd }} / term</li>
+                {% endif %}
+                {% if school.olevel_pass_rate %}
+                  <li><strong>O-Level Pass Rate:</strong> {{ school.olevel_pass_rate }}%</li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <div class="quick-btns">
+              {% if school.whatsapp_clean %}
+                <a href="https://wa.me/{{ school.whatsapp_clean }}?text=Hello%20{{ school.name|urlencode }}%2C%20I%20found%20your%20school%20on%20Zimbabwe%20School%20Directory." target="_blank" rel="noopener" class="mini-btn btn-whatsapp">WhatsApp</a>
+              {% endif %}
+              <a href="tel:{{ school.phone_number }}" class="mini-btn btn-outline">Call</a>
+            </div>
+            <a href="{% url 'schools:school_detail' school.slug %}" style="text-decoration:none;font-weight:600;color:#0284c7;font-size:0.88rem;">Profile & Vacancies →</a>
+          </div>
+        </article>
+      {% empty %}
+        <p>No schools match your current filters. Try resetting or broadening your search.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

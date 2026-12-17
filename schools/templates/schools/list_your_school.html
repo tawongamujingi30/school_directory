@@ -1,0 +1,150 @@
+{% extends "schools/base.html" %}
+
+{% block title %}List Your School — Zimbabwe School Directory{% endblock %}
+
+{% block extra_css %}
+  .hero {
+    background: #0f172a;
+    color: #fff;
+    padding: 2.5rem 1rem;
+    text-align: center;
+  }
+  .hero h1 { margin: 0 0 0.5rem; font-size: 1.9rem; }
+  .hero p { margin: 0 auto; max-width: 640px; color: #cbd5e1; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 0;
+  }
+  .tier-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tier-card.featured {
+    border: 2px solid #d97706;
+    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12);
+  }
+  .price { font-size: 2rem; font-weight: 800; margin: 0.5rem 0; }
+  .price span { font-size: 0.9rem; font-weight: 500; color: #64748b; }
+  .tier-card ul { padding-left: 1.15rem; color: #334155; font-size: 0.92rem; }
+  .tier-card li { margin-bottom: 0.45rem; }
+  .panel {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; }
+  input, select, textarea {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="container">
+      <h1>Reach Parents Searching for Schools Across Zimbabwe</h1>
+      <p>Showcase your curriculum, term fees, pass rates, scholarships, and open vacancies — and receive direct parent inquiries.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="pricing-grid">
+      <div class="tier-card">
+        <div>
+          <h2 style="margin-top:0;">Free Basic Listing</h2>
+          <div class="price">$0 <span>/ month</span></div>
+          <ul>
+            <li>School name, city, suburb & contact number</li>
+            <li>Level, boarding type & curriculum tags</li>
+            <li>Standard directory placement</li>
+          </ul>
+        </div>
+        <a href="#signup-form" class="btn btn-outline" style="text-align:center;">Get Listed Free</a>
+      </div>
+
+      <div class="tier-card featured">
+        <div>
+          <span style="background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;">FULL VISIBILITY</span>
+          <h2 style="margin:0.5rem 0 0;">Verified & Featured School</h2>
+          <div class="price">$60 <span>/ month</span></div>
+          <ul>
+            <li><strong>Top placement</strong> above Free listings</li>
+            <li>Official <strong>Verified</strong> badge & highlighted card</li>
+            <li>Direct WhatsApp button & parent inquiry form</li>
+            <li>Publish term fees, pass rates, scholarships & open vacancies</li>
+          </ul>
+        </div>
+        <a href="#signup-form" class="btn" style="background:#d97706;text-align:center;">Choose $60/mo Plan</a>
+      </div>
+    </div>
+
+    <div class="panel" id="signup-form">
+      <h2 style="margin-top:0;">Request School Onboarding</h2>
+      {% if submitted %}
+        <div class="alert-success">Thank you! Our team has received your school listing request and will contact you shortly.</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div>
+            <label for="school_name">School Name *</label>
+            <input id="school_name" type="text" name="school_name" required />
+          </div>
+          <div>
+            <label for="city">City / Town *</label>
+            <input id="city" type="text" name="city" placeholder="e.g., Harare, Bulawayo, Bindura" required />
+          </div>
+          <div>
+            <label for="contact_person">Contact Person & Role *</label>
+            <input id="contact_person" type="text" name="contact_person" placeholder="e.g., Admissions Officer" required />
+          </div>
+          <div>
+            <label for="phone">Phone / WhatsApp *</label>
+            <input id="phone" type="text" name="phone" required />
+          </div>
+          <div>
+            <label for="plan">Preferred Listing Plan</label>
+            <select id="plan" name="plan">
+              <option value="FREE">Free Basic Listing ($0/mo)</option>
+              <option value="FEATURED" selected>Verified & Featured School ($60/mo)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:0.85rem;">
+          <label for="notes">Additional Details (optional)</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Curriculum, open intake forms, or questions..."></textarea>
+        </div>
+        <button type="submit" class="btn" style="margin-top:1rem;">Submit Listing Request</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
