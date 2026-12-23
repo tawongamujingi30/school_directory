@@ -206,7 +206,7 @@
               </div>
 
               <h2>{{ school.name }}</h2>
-              <div class="location">{{ school.suburb }}, {{ school.city }}</div>
+              <div class="location">{{ school.suburb|title }}, {{ school.city|title }}</div>
               {% if school.tagline %}
                 <p style="margin: 0 0 0.6rem; font-size: 0.92rem;">{{ school.tagline }}</p>
               {% endif %}
